@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+  <h1>{{ title }}</h1>
+
+  <table class="table">
+    <tbody>
+    <tr>
+      <th>Id</th>
+      <td>{{ config.id }}</td>
+    </tr>
+    {% if config.name is defined %}
+      <tr>
+        <th>Name</th>
+        <td>{{ config.name }}</td>
+      </tr>
+    {% endif %}
+    <tr>
+      <th>Slug</th>
+      <td>{{ config.slug }}</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <a class="btn btn-secondary" href="{{ path(index_route) }}">Back to list</a>
+  <a class="btn btn-primary" href="{{ path(edit_route, {'id': config.id}) }}">edit</a>
+
+  {{ include('rule_config/_delete_form.html.twig') }}
+{% endblock %}

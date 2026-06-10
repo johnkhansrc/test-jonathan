@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} index{% endblock %}
+
+{% block body %}
+  <h1>{{ title }} index</h1>
+
+  <table class="table">
+    <thead>
+    <tr>
+      <th>Id</th>
+      {% if show_name|default(true) %}
+        <th>Name</th>
+      {% endif %}
+      <th>Slug</th>
+      <th>actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for config in configs %}
+      <tr>
+        <td>{{ config.id }}</td>
+        {% if show_name|default(true) %}
+          <td>{{ config.name }}</td>
+        {% endif %}
+        <td>{{ config.slug }}</td>
+        <td>
+          <a class="btn btn-secondary" href="{{ path(show_route, {'id': config.id}) }}">show</a>
+          <a class="btn btn-primary" href="{{ path(edit_route, {'id': config.id}) }}">edit</a>
+          <a class="btn btn-warning" href="{{ path(generate_query_route, {'id': config.id}) }}">Generate query</a>
+        </td>
+      </tr>
+    {% else %}
+      <tr>
+        <td colspan="{{ show_name|default(true) ? 4 : 3 }}">no records found</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <a class="btn btn-success" href="{{ path(new_route) }}">Create new</a>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit {{ title }}{% endblock %}
+
+{% block body %}
+  <h1>Edit {{ title }}</h1>
+
+  {{ include('rule_config/_form.html.twig', {'button_label': 'Update'}) }}
+
+  {{ include('rule_config/_delete_form.html.twig') }}
+
+  <a class="btn btn-secondary" href="{{ path(index_route) }}">Back to list</a>
+  <a class="btn btn-warning" href="{{ path(generate_query_route, {'id': config.id}) }}">Generate query</a>
+{% endblock %}

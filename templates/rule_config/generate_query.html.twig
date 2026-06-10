@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+  <pre>{{ query }}</pre>
+
+  <a class="btn btn-primary" href="{{ path(edit_route, {'id': config.id}) }}">Edit</a>
+{% endblock %}

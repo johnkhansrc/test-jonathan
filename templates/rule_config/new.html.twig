@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New {{ title }}{% endblock %}
+
+{% block body %}
+  <h1>Create new {{ title }}</h1>
+
+  {{ include('rule_config/_form.html.twig') }}
+
+  <a class="btn btn-secondary" href="{{ path(index_route) }}">Back to list</a>
+{% endblock %}

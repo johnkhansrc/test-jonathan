@@ -7,10 +7,6 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @method SignatureRule|null find($id, $lockMode = null, $lockVersion = null)
- * @method SignatureRule|null findOneBy(array $criteria, array $orderBy = null)
- * @method SignatureRule[]    findAll()
- * @method SignatureRule[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  * @extends ServiceEntityRepository<SignatureRule>
  */
 class SignatureRuleRepository extends ServiceEntityRepository

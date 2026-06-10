@@ -4,5 +4,5 @@ namespace App\Query;
 
 interface QueryInterface
 {
-    public function getQuery();
+    public function getQuery(): string;
 }

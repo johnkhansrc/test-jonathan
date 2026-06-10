@@ -35,3 +35,6 @@
 
 # IDEs
 .idea/
+###> phpstan/phpstan ###
+phpstan.neon
+###< phpstan/phpstan ###

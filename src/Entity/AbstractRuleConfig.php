@@ -49,9 +49,6 @@ abstract class AbstractRuleConfig implements RuleConfigInterface
         return $this->id;
     }
 
-    /**
-     * @return non-empty-string|null
-     */
     public function getSlug(): ?string
     {
         return $this->slug;
@@ -67,9 +64,6 @@ abstract class AbstractRuleConfig implements RuleConfigInterface
         return $this;
     }
 
-    /**
-     * @return non-empty-string|null
-     */
     public function getName(): ?string
     {
         return $this->name;

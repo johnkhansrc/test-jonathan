@@ -6,6 +6,9 @@ use Symfony\Component\String\UnicodeString;
 
 class QueryBuilder
 {
+    /**
+     * @var list<string>
+     */
     private array $statements = [];
 
     public function reset(): self
@@ -15,56 +18,70 @@ class QueryBuilder
         return $this;
     }
 
-    public function eq($column, $value): self
-    {
+    public function eq(
+        string|\BackedEnum $column,
+        string|int|float|bool|\DateTimeInterface $value
+    ): self {
         $this->addStatement("=", $column, $value);
+
         return $this;
     }
 
-    public function neq($column, $value): self
-    {
+    public function neq(
+        string|\BackedEnum $column,
+        string|int|float|bool|\DateTimeInterface $value
+    ): self {
         $this->addStatement("<>", $column, $value);
+
         return $this;
     }
 
-    public function gt($column, $value): self
-    {
+    public function gt(
+        string|\BackedEnum $column,
+        string|int|float|bool|\DateTimeInterface $value
+    ): self {
         $this->addStatement(">", $column, $value);
+
         return $this;
     }
 
-    public function gte($column, $value): self
-    {
+    public function gte(
+        string|\BackedEnum $column,
+        string|int|float|bool|\DateTimeInterface $value
+    ): self {
         $this->addStatement(">=", $column, $value);
+
         return $this;
     }
 
-    public function lt($column, $value): self
-    {
+    public function lt(
+        string|\BackedEnum $column,
+        string|int|float|bool|\DateTimeInterface $value
+    ): self {
         $this->addStatement("<", $column, $value);
+
         return $this;
     }
 
-    public function lte($column, $value): self
-    {
+    public function lte(
+        string|\BackedEnum $column,
+        string|int|float|bool|\DateTimeInterface $value
+    ): self {
         $this->addStatement("<=", $column, $value);
-        return $this;
-    }
-
-    public function and(...$statements): self
-    {
-        $separator = " AND ";
-
-        $this->glue($statements, $separator);
 
         return $this;
     }
 
-    public function or(...$statements): self
+    public function and(mixed ...$statements): self
     {
-        $separator = " OR ";
+        $this->glue(array_values($statements), " AND ");
 
-        $this->glue($statements, $separator);
+        return $this;
+    }
+
+    public function or(mixed ...$statements): self
+    {
+        $this->glue(array_values($statements), " OR ");
 
         return $this;
     }
@@ -73,61 +90,73 @@ class QueryBuilder
     {
         if (!empty($this->statements)) {
             $firstStatement = trim(new UnicodeString($this->statements[0]));
+            $parts = explode(' ', $firstStatement);
 
-            $firstStatement = explode(' ', $firstStatement);
-
-            if ($firstStatement[0] === "AND" || $firstStatement[0] === "OR") {
-                unset($firstStatement[0]);
+            if ($parts[0] === "AND" || $parts[0] === "OR") {
+                unset($parts[0]);
             }
 
-            $this->statements[0] = implode(' ', $firstStatement);
+            $this->statements[0] = implode(' ', $parts);
         }
 
         return (new Query())->setQuery(implode("", $this->statements));
     }
 
-    private function fetchFormat(string $operator, $value): string
-    {
+    private function fetchFormat(
+        string $operator,
+        string|int|float|bool|\DateTimeInterface $value
+    ): string {
         $format = '%s ' . $operator . ' ';
-        if ($value instanceof \DateTime) {
-           return $format . '%s';
+
+        if ($value instanceof \DateTimeInterface) {
+            return $format . '%s';
         }
+
         if (is_bool($value)) {
             return $format . '%s';
         }
+
         return $format . (is_numeric($value) ? '%s' : '"%s"');
     }
 
-    private function addStatement(string $operator, $column, $value): void
-    {
+    private function addStatement(
+        string $operator,
+        string|\BackedEnum $column,
+        string|int|float|bool|\DateTimeInterface $value
+    ): void {
         if ($column instanceof \BackedEnum) {
             $column = $column->value;
         }
 
         $format = $this->fetchFormat($operator, $value);
-        if ($value instanceof \DateTime) {
-            $this->statements[] = sprintf($format, $column, $value->format('m/d/Y'));
-        } else {
 
-            if (is_bool($value)) {
-                $value = $value ? "true" : "false";
-            }
-            $this->statements[] = sprintf($format, $column, $value);
+        if ($value instanceof \DateTimeInterface) {
+            $this->statements[] = sprintf($format, $column, $value->format('m/d/Y'));
+
+            return;
         }
+
+        if (is_bool($value)) {
+            $value = $value ? "true" : "false";
+        }
+
+        $this->statements[] = sprintf($format, $column, $value);
     }
 
+    /**
+     * @param list<mixed> $statements
+     */
     private function glue(array $statements, string $separator): void
     {
         if (count($statements) === 1 && !is_callable($statements[0])) {
             $this->addStatementOperator($separator);
-        } else {
-            $this->combine($separator, $statements);
+
+            return;
         }
+
+        $this->combine($separator, $statements);
     }
 
-    /**
-     * Add separator to last statement
-     */
     private function addStatementOperator(string $separator): void
     {
         $statement = array_pop($this->statements);
@@ -136,48 +165,63 @@ class QueryBuilder
     }
 
     /**
-     * Combine statements with given separator.
-     *
-     * Allowed statements are :
-     *     - QueryBuilder object : take many as given object last statement
-     *     - QueryInterface object : load object query string
-     *     - string : take given string
-     *
-     * Non allowed statements are skipped
+     * @param list<mixed> $statements
      */
     private function combine(string $separator, array $statements): void
     {
+        $queries = [];
+
         foreach ($statements as $index => $statement) {
             if ($statement instanceof QueryInterface) {
                 $queries[] = $statement->getQuery();
                 unset($statements[$index]);
+
+                continue;
             }
-            elseif (is_string($statement)) {
+
+            if (is_string($statement)) {
                 $queries[] = $statement;
                 unset($statements[$index]);
+
+                continue;
             }
-            elseif (is_callable($statement)) {
+
+            if (is_callable($statement)) {
                 $actualStatements = $this->statements;
                 $statement();
-                $queries = array_diff($this->statements, $actualStatements);
+
+                $queries = array_merge(
+                    $queries,
+                    array_values(array_diff($this->statements, $actualStatements))
+                );
+
                 $this->statements = $actualStatements;
                 unset($statements[$index]);
+
+                continue;
             }
-            elseif (!$statement instanceof self) {
+
+            if (!$statement instanceof self) {
                 unset($statements[$index]);
             }
         }
 
+        $statements = array_values($statements);
         $statementsNumber = count($statements);
         $storedStatementsNumber = count($this->statements);
         $lastPopIndex = $storedStatementsNumber - $statementsNumber;
 
         $toCombineStatements = [];
+
         for ($i = $storedStatementsNumber; $i > $lastPopIndex; $i--) {
-            $toCombineStatements[] = array_pop($this->statements);
+            $statement = array_pop($this->statements);
+
+            if ($statement !== null) {
+                $toCombineStatements[] = $statement;
+            }
         }
 
-        $toCombine = array_merge($toCombineStatements, $queries ?? []);
+        $toCombine = array_merge($toCombineStatements, $queries);
 
         $this->statements[] = sprintf("(%s)", implode($separator, $toCombine));
     }

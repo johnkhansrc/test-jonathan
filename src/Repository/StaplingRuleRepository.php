@@ -7,6 +7,10 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @method StaplingRule|null find($id, $lockMode = null, $lockVersion = null)
+ * @method StaplingRule|null findOneBy(array $criteria, array $orderBy = null)
+ * @method StaplingRule[]    findAll()
+ * @method StaplingRule[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  * @extends ServiceEntityRepository<StaplingRule>
  */
 class StaplingRuleRepository extends ServiceEntityRepository
@@ -15,29 +19,4 @@ class StaplingRuleRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, StaplingRule::class);
     }
-
-//    /**
-//     * @return StaplingRule[] Returns an array of StaplingRule objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('s.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?StaplingRule
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }

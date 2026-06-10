@@ -2,12 +2,12 @@
 
 namespace App\QueryGenerator;
 
-use App\Entity\StaplingConfig;
-use App\Entity\StaplingRule;
 use App\Query\QueryBuilder;
 use App\Query\QueryInterface;
+use App\RuleEngine\RuleConfigInterface;
+use App\RuleEngine\RuleInterface;
 
-class StaplingConfigQueryGenerator
+class RuleConfigQueryGenerator
 {
     private const VALUE_SEPARATOR = ' OU ';
 
@@ -16,40 +16,45 @@ class StaplingConfigQueryGenerator
     ) {
     }
 
-    public function generate(StaplingConfig $staplingConfig): QueryInterface
+    public function generate(RuleConfigInterface $config): QueryInterface
     {
         $this->builder->reset();
-        $rules = $staplingConfig->getRules();
 
-        foreach ($rules as $rule) {
+        foreach ($config->getRules() as $rule) {
             $this->processRule($rule);
         }
 
         return $this->builder->buildQuery();
     }
 
-    private function processRule(StaplingRule $rule): void
+    private function processRule(RuleInterface $rule): void
     {
         $values = $this->parseRuleValues($rule);
 
-        if ($this->hasMultipleValues($values)) {
+        if (count($values) > 1) {
             $this->buildMultiValueQuery($rule, $values);
-        } else {
-            $this->buildSingleValueQuery($rule, $values[0]);
+
+            return;
         }
+
+        $this->buildSingleValueQuery($rule, $values[0] ?? '');
     }
 
-    private function parseRuleValues(StaplingRule $rule): array
+    /**
+     * @return list<string>
+     */
+    private function parseRuleValues(RuleInterface $rule): array
     {
-        return explode(self::VALUE_SEPARATOR, (string) $rule->getValue());
+        return array_values(array_filter(array_map(
+            static fn (string $value): string => trim($value),
+            explode(self::VALUE_SEPARATOR, (string) $rule->getValue())
+        )));
     }
 
-    private function hasMultipleValues(array $values): bool
-    {
-        return count($values) > 1;
-    }
-
-    private function buildMultiValueQuery(StaplingRule $rule, array $values): void
+    /**
+     * @param list<string> $values
+     */
+    private function buildMultiValueQuery(RuleInterface $rule, array $values): void
     {
         $glueOperator = $rule->getGlueOperator();
         $comparisonOperator = $rule->getComparisonOperator();
@@ -65,7 +70,7 @@ class StaplingConfigQueryGenerator
         );
     }
 
-    private function buildSingleValueQuery(StaplingRule $rule, string $value): void
+    private function buildSingleValueQuery(RuleInterface $rule, string $value): void
     {
         $glueOperator = $rule->getGlueOperator();
         $comparisonOperator = $rule->getComparisonOperator();

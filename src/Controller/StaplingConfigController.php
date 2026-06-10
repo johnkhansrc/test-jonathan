@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use App\Entity\StaplingConfig;
 use App\Form\StaplingConfigType;
-use App\QueryGenerator\StaplingConfigQueryGenerator;
+use App\QueryGenerator\RuleConfigQueryGenerator;
 use App\Repository\StaplingConfigRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,7 +17,7 @@ final class StaplingConfigController extends AbstractController
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly StaplingConfigQueryGenerator $staplingConfigQueryGenerator,
+        private readonly RuleConfigQueryGenerator $configQueryGenerator,
     ) {
     }
 
@@ -89,9 +89,9 @@ final class StaplingConfigController extends AbstractController
     }
 
     #[Route('/{id}/generate-query', name: 'app_stapling_config_generate_query', methods: ['GET'])]
-    public function generateQuery(Request $request, StaplingConfig $staplingConfig): Response
+    public function generateQuery(StaplingConfig $staplingConfig): Response
     {
-        $query = $this->staplingConfigQueryGenerator->generate($staplingConfig);
+        $query = $this->configQueryGenerator->generate($staplingConfig);
 
         return $this->render('stapling_config/generate_query.html.twig', [
             'query' => $query->getQuery(),

@@ -6,7 +6,7 @@ use App\Repository\SignatureRuleRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SignatureRuleRepository::class)]
-class SignatureRule extends AbstractRule
+final class SignatureRule extends AbstractRule
 {
     #[ORM\Column(options: ['default' => false])]
     private bool $optional = false;

@@ -6,7 +6,7 @@ use App\Repository\StaplingRuleRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: StaplingRuleRepository::class)]
-class StaplingRule extends AbstractRule
+final class StaplingRule extends AbstractRule
 {
     public function getStaplingConfig(): ?StaplingConfig
     {

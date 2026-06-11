@@ -14,11 +14,31 @@ readonly class AutomationRuleMapper
 {
     public static function toDomain(AbstractRule $rule): AutomationRule
     {
+        $id = $rule->getId();
+        if ($id === null) {
+            throw new \RuntimeException('Rule ID cannot be null');
+        }
+
+        $glueOperator = $rule->getGlueOperator();
+        if ($glueOperator === null) {
+            throw new \RuntimeException('Glue operator cannot be null');
+        }
+
+        $comparisonOperator = $rule->getComparisonOperator();
+        if ($comparisonOperator === null) {
+            throw new \RuntimeException('Comparison operator cannot be null');
+        }
+
+        $value = $rule->getValue();
+        if ($value === null) {
+            $value = '';
+        }
+
         return new AutomationRule(
-            id: AutomationRuleId::fromInt($rule->getId()),
-            glueOperator: GlueOperator::from($rule->getGlueOperator()),
-            comparisonOperator: ComparisonOperator::from($rule->getComparisonOperator()),
-            value: AutomationRuleValue::fromString($rule->getValue()),
+            id: AutomationRuleId::fromInt($id),
+            glueOperator: GlueOperator::from($glueOperator),
+            comparisonOperator: ComparisonOperator::from($comparisonOperator),
+            value: AutomationRuleValue::fromString($value),
             metadata: AutomationMetaData::from($rule->getMetadata()->value),
         );
     }

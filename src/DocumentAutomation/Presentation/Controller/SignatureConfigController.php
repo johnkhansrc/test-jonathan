@@ -77,6 +77,10 @@ final class SignatureConfigController extends AbstractController
     #[Route('/{id}', name: 'app_signature_config_show', methods: ['GET'])]
     public function show(string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         $signatureConfig = $this->queryBus->execute(
             new GetSignatureConfigurationQuery($id)
         );
@@ -89,6 +93,10 @@ final class SignatureConfigController extends AbstractController
     #[Route('/{id}/edit', name: 'app_signature_config_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         /** @var RuleConfigurationViewModel $signatureConfigView */
         $signatureConfigView = $this->queryBus->execute(
             new GetSignatureConfigurationQuery($id)
@@ -143,6 +151,10 @@ final class SignatureConfigController extends AbstractController
     #[Route('/{id}', name: 'app_signature_config_delete', methods: ['POST', 'DELETE'])]
     public function delete(Request $request, string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         if ($this->isCsrfTokenValid('delete'.$id, $request->getPayload()->getString('_token'))) {
             $this->commandBus->execute(new DeleteSignatureConfigCommand($id));
         }
@@ -153,6 +165,10 @@ final class SignatureConfigController extends AbstractController
     #[Route('/{id}/generate-query', name: 'app_signature_config_generate_query', methods: ['GET'])]
     public function generateQuery(string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         $signatureConfig = $this->queryBus->execute(
             new GetSignatureConfigurationQuery($id)
         );

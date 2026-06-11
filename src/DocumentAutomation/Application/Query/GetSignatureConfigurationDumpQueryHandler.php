@@ -27,6 +27,6 @@ readonly class GetSignatureConfigurationDumpQueryHandler implements QueryHandler
             throw new SignatureConfigurationNotFoundException();
         }
 
-        return $this->configQueryGenerator->generate($config);
+        return $this->configQueryGenerator->generate($config)->getQuery();
     }
 }

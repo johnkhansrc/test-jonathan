@@ -14,14 +14,29 @@ readonly class DocumentRuleConfigurationMapper
 {
     public static function toDomain(AbstractRuleConfig $rule, DocumentRuleConfigurationType $type): DocumentRuleConfiguration
     {
+        $id = $rule->getId();
+        if ($id === null) {
+            throw new \RuntimeException('Rule config ID cannot be null');
+        }
+
+        $name = $rule->getName();
+        if ($name === null) {
+            throw new \RuntimeException('Rule config name cannot be null');
+        }
+
+        $slug = $rule->getSlug();
+        if ($slug === null) {
+            throw new \RuntimeException('Rule config slug cannot be null');
+        }
+
         return new DocumentRuleConfiguration(
-            id: DocumentRuleConfigurationId::fromInt($rule->getId()),
+            id: DocumentRuleConfigurationId::fromInt($id),
             type: $type,
-            name: DocumentRuleConfigurationName::fromString($rule->getName()),
-            slug: DocumentRuleConfigurationSlug::fromString($rule->getSlug()),
-            rules: $rule->getRules()->map(
+            name: DocumentRuleConfigurationName::fromString($name),
+            slug: DocumentRuleConfigurationSlug::fromString($slug),
+            rules: array_values($rule->getRules()->map(
                 fn (AbstractRule $rule) => AutomationRuleMapper::toDomain($rule)
-            )->toArray(),
+            )->toArray()),
         );
     }
 }

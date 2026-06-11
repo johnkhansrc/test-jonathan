@@ -13,11 +13,15 @@ readonly abstract class NonEmptyStringValueObject
     }
 
     /**
-     * @param non-empty-string $value
+     * @param string $value
      */
     public static function fromString(string $value): static
     {
-        return new static($value);
+        if (empty($value)) {
+            throw new \InvalidArgumentException('Value cannot be empty');
+        }
+        /** @var non-empty-string $value */
+        return new static($value); // @phpstan-ignore-line
     }
 
     /**

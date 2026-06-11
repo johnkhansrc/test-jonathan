@@ -77,6 +77,10 @@ final class StaplingConfigController extends AbstractController
     #[Route('/{id}', name: 'app_stapling_config_show', methods: ['GET'])]
     public function show(string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         $staplingConfig = $this->queryBus->execute(
             new GetStaplingConfigurationQuery($id)
         );
@@ -89,6 +93,10 @@ final class StaplingConfigController extends AbstractController
     #[Route('/{id}/edit', name: 'app_stapling_config_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         /** @var RuleConfigurationViewModel $staplingConfigView */
         $staplingConfigView = $this->queryBus->execute(
             new GetStaplingConfigurationQuery($id)
@@ -124,7 +132,7 @@ final class StaplingConfigController extends AbstractController
                         comparisonOperator: $rule->comparisonOperator,
                         value: $rule->value
                     ),
-                    $staplingConfigView->rules
+                    $staplingConfig->rules
                 )
             ));
 
@@ -141,6 +149,10 @@ final class StaplingConfigController extends AbstractController
     #[Route('/{id}', name: 'app_stapling_config_delete', methods: ['POST', 'DELETE'])]
     public function delete(Request $request, string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         if ($this->isCsrfTokenValid('delete'.$id, $request->getPayload()->getString('_token'))) {
             $this->commandBus->execute(new DeleteStaplingConfigCommand($id));
         }
@@ -151,6 +163,10 @@ final class StaplingConfigController extends AbstractController
     #[Route('/{id}/generate-query', name: 'app_stapling_config_generate_query', methods: ['GET'])]
     public function generateQuery(string $id): Response
     {
+        if (!is_numeric($id)) {
+            throw $this->createNotFoundException('Invalid ID');
+        }
+
         $staplingConfig = $this->queryBus->execute(
             new GetStaplingConfigurationQuery($id)
         );

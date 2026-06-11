@@ -13,11 +13,15 @@ readonly abstract class PositiveIntValueObject
     }
 
     /**
-     * @param positive-int $value
+     * @param int $value
      */
     public static function fromInt(int $value): static
     {
-        return new static($value);
+        if ($value <= 0) {
+            throw new \InvalidArgumentException('Value must be positive');
+        }
+        /** @var positive-int $value */
+        return new static($value); // @phpstan-ignore-line
     }
 
     /**

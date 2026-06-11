@@ -127,7 +127,8 @@ final class StaplingConfigRuleRepository extends DoctrineRepository implements S
             return;
         }
 
-        $this->remove($staplingRule);
+        $this->entityManager->remove($staplingRule);
+        $this->entityManager->flush();
     }
 
     public function saveConfigurationRule(AutomationRule $automationRule, DocumentRuleConfigurationId $id): void
@@ -141,7 +142,7 @@ final class StaplingConfigRuleRepository extends DoctrineRepository implements S
         $staplingRule = $this->entityManager->getRepository(StaplingRule::class)->find($automationRule->id()->toInt());
 
         if (!$staplingRule instanceof StaplingRule) {
-            $staplingRule = new StaplingRule();
+            $staplingRule = new StaplingRule($automationRule->id()->toInt());
             $staplingConfig->addRule($staplingRule);
         }
 
@@ -151,7 +152,8 @@ final class StaplingConfigRuleRepository extends DoctrineRepository implements S
             ->setValue((string) $automationRule->value())
             ->setMetadata(MetadataEnum::from($automationRule->metadata()->value));
 
-        $this->save($staplingRule);
+        $this->entityManager->persist($staplingRule);
+        $this->entityManager->flush();
     }
 
     public function nextAutomationRuleId(): AutomationRuleId

@@ -11,7 +11,7 @@ readonly abstract class NullableStringValueObject
 
     public static function fromValue(?string $value): static
     {
-        return new static($value);
+        return new static($value); // @phpstan-ignore-line
     }
 
     public function toValue(): ?string

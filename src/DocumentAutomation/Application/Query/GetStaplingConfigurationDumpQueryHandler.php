@@ -27,6 +27,6 @@ readonly class GetStaplingConfigurationDumpQueryHandler implements QueryHandlerI
             throw new SignatureConfigurationNotFoundException();
         }
 
-        return $this->configQueryGenerator->generate($config);
+        return $this->configQueryGenerator->generate($config)->getQuery();
     }
 }

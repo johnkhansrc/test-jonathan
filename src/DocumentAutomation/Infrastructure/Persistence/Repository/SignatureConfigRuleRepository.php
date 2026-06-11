@@ -145,7 +145,8 @@ final class SignatureConfigRuleRepository extends DoctrineRepository implements 
             return;
         }
 
-        $this->remove($signatureRule);
+        $this->entityManager->remove($signatureRule);
+        $this->entityManager->flush();
     }
 
     public function saveConfigurationRule(AutomationRule $automationRule, DocumentRuleConfigurationId $id): void
@@ -159,7 +160,7 @@ final class SignatureConfigRuleRepository extends DoctrineRepository implements 
         $signatureRule = $this->entityManager->getRepository(SignatureRule::class)->find($automationRule->id()->toInt());
 
         if (!$signatureRule instanceof SignatureRule) {
-            $signatureRule = new SignatureRule();
+            $signatureRule = new SignatureRule($automationRule->id()->toInt());
             $signatureConfig->addRule($signatureRule);
         }
 
@@ -169,7 +170,8 @@ final class SignatureConfigRuleRepository extends DoctrineRepository implements 
             ->setValue((string) $automationRule->value())
             ->setMetadata(MetadataEnum::from($automationRule->metadata()->value));
 
-        $this->save($signatureRule);
+        $this->entityManager->persist($signatureRule);
+        $this->entityManager->flush();
     }
 
     public function nextAutomationRuleId(): AutomationRuleId

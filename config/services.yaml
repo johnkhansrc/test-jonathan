@@ -20,5 +20,23 @@ services:
             - '../src/Entity/'
             - '../src/Kernel.php'
 
+    _instanceof:
+        App\_Shared\Application\Command\CommandHandlerInterface:
+            public: true
+            tags:
+                - { name: messenger.message_handler, bus: command.bus }
+
+        App\_Shared\Application\Query\QueryHandlerInterface:
+            public: true
+            tags:
+                - { name: messenger.message_handler, bus: query.bus }
+    
+    App\_Shared\Infrastructure\CQRS\CommandBus:
+        arguments:
+            - '@command.bus'
+
+    App\_Shared\Infrastructure\CQRS\QueryBus:
+        arguments:
+            - '@query.bus'
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

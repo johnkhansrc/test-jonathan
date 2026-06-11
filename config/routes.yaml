@@ -1,9 +1,9 @@
 index:
     path: /
-    controller: App\Controller\IndexController::index
+    controller: App\_Shared\Presentation\IndexController::index
 
-controllers:
+document_automation_controllers:
     resource:
-        path: ../src/Controller/
-        namespace: App\Controller
+        path: ../src/DocumentAutomation/Presentation/Controller/
+        namespace: App\DocumentAutomation\Presentation\Controller
     type: attribute

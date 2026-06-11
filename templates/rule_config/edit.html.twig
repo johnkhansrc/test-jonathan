@@ -7,8 +7,8 @@
 
   {{ include('rule_config/_form.html.twig', {'button_label': 'Update'}) }}
 
-  {{ include('rule_config/_delete_form.html.twig') }}
+  {{ include('rule_config/_delete_form.html.twig', {'id': id}) }}
 
   <a class="btn btn-secondary" href="{{ path(index_route) }}">Back to list</a>
-  <a class="btn btn-warning" href="{{ path(generate_query_route, {'id': config.id}) }}">Generate query</a>
+  <a class="btn btn-warning" href="{{ path(generate_query_route, {'id': id}) }}">Generate query</a>
 {% endblock %}
